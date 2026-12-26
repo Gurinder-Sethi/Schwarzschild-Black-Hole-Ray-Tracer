@@ -1,0 +1,10 @@
+*.o
+raytracer
+output/
+*.ppm
+.venv/
+__pycache__/
+*.pyc
+.vscode/
+*.swp
+*Zone.Identifier
