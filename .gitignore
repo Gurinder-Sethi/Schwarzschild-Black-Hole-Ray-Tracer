@@ -1,5 +1,7 @@
 *.o
-raytracer
+*.exe
+blackhole_raytrace
+render
 output/
 *.ppm
 .venv/
