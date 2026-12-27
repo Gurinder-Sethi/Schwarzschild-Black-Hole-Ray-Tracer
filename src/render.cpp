@@ -118,7 +118,7 @@ int main() {
             double mid = 0.5 * (lo + hi);
             auto res = trace_ray({mid, 0.0, z0}, v_inf, eta , true);
             if(res.outcome == Outcome::Undecided){
-                cerr << "Warning: Experiment A undeciced at b=" << mid << ", eta=" << eta << "\n";
+                cerr << "Warning: Experiment A undecided at b=" << mid << ", eta=" << eta << "\n";
             }
             if(res.outcome == Outcome::Captured){
                 lo = mid;
@@ -197,7 +197,7 @@ int main() {
 
     ppm << "P3\n" << W << " " << H << "\n255\n";
 
-    int undeciced_count = 0;
+    int undecided_count = 0;
     for(int j =0 ; j < H; j++){
         double t = (1.0 - 2.0 * (j + 0.5) / H) * half_tan * aspect;
         for(int i = 0; i < W; i++){
@@ -211,15 +211,15 @@ int main() {
                 col = sky_colour(res.final_dir);
             } else if(res.outcome == Outcome::Undecided){
                 col = RGB{255, 0, 255};
-                ++undeciced_count;
+                ++undecided_count;
             }
             ppm << col.r << ' ' << col.g << ' ' << col.b << '\n';
         }
     }
 
     cout << "Wrote output/shadow.ppm";
-    if(undeciced_count > 0){
-        cout << " (warning: " << undeciced_count << " undecided rays)";
+    if(undecided_count > 0){
+        cout << " (warning: " << undecided_count << " undecided rays)";
     }
     cout << "\n";
     return 0;

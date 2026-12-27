@@ -2,6 +2,7 @@
 *.exe
 blackhole_raytrace
 render
+disk
 output/
 *.ppm
 .venv/
