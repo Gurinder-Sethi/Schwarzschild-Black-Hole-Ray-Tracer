@@ -5,7 +5,9 @@ render
 disk
 doppler
 final
+animate
 output/
+build/
 *.ppm
 .venv/
 __pycache__/
