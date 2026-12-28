@@ -3,6 +3,7 @@
 blackhole_raytrace
 render
 disk
+doppler
 output/
 *.ppm
 .venv/
