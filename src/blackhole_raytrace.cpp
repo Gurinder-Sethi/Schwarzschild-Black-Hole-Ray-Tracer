@@ -169,7 +169,8 @@ int main() {
     }
 
     const vector<double> plot_b = {2.0, 2.5, 2.59, 2.6, 2.7, 3.0, 4.0};
-    ofstream csv("./output/trajectories.csv");
+    filesystem::create_directories("output");
+    ofstream csv("output/trajectories.csv");
     csv << "b,x,z\n";
     csv << fixed << setprecision(6);
     for(double b : plot_b){
