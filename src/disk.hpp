@@ -56,6 +56,7 @@ struct DiskRayResult {
     int crossings;
     double g;
     Vec3 final_dir;
+    double delay;
 };
 
 inline double photon_lambda(const Vec3& x0, const Vec3& v0, double D) {
@@ -71,19 +72,27 @@ inline double redshift_g(double r, double lambda, double D) {
     return sqrt(1.0 - 1.5 / r) / denom;
 }
 
-inline DiskRayResult trace_disk_ray(Vec3 x0, Vec3 v0, double D, double eta, bool gravity_on = true, double r_in = 3.0, double r_out = 12.0, int max_steps = 50000, double escape_r = 1000.0) {
+inline DiskRayResult trace_disk_ray(Vec3 x0, Vec3 v0, double D, double eta, bool gravity_on = true, double r_in = 3.0, double r_out = 12.0, int max_steps = 50000, double escape_r = 1000.0, double stop_r = 1.0) {
     Vec3 x = x0;
     Vec3 v = v0;
     double h2 = norm2(cross(x0, v0));
+    double r0 = norm(x0);
+    double two_E = norm2(v0) - (gravity_on ? h2 / (r0 * r0 * r0) : 0.0);
+    double sqrt_2E = sqrt(max(two_E, 0.0));
     double lambda = photon_lambda(x0, v0, D);
-    double r_esc = max(escape_r, norm(x0));
+    double r_esc = max(escape_r, r0);
     int m = 0;
+    double delay = 0.0;
 
     for(int step = 0; step < max_steps; step++){
         Vec3 x_old = x;
-        double dl = eta * norm(x_old);
+        double r_old = norm(x_old);
+        double dl = eta * r_old;
 
         rk4_step(x, v, h2, dl, gravity_on);
+        double r_new = norm(x);
+
+        double inv_old = gravity_on ? (1.0 / (1.0 - 1.0 / r_old)) : 1.0;
 
         if((x_old.y > 0.0 && x.y <= 0.0) || (x_old.y < 0.0 && x.y >= 0.0)){
             ++m;
@@ -92,21 +101,29 @@ inline DiskRayResult trace_disk_ray(Vec3 x0, Vec3 v0, double D, double eta, bool
             double r_hit = norm(x_hit);
 
             if(r_hit >= r_in && r_hit <= r_out){
+                double inv_end = (gravity_on && r_new > 1.0) ? (1.0 / (1.0 - 1.0 / r_new)) : (gravity_on ? (1.0 / (1.0 - 1.0 / r_hit)) : 1.0);
+                double hit_delay = delay + sqrt_2E * (f * dl) * 0.5 * (inv_old + inv_end);
                 double g = gravity_on ? redshift_g(r_hit, lambda, D) : 1.0;
-                return {DiskOutcome::DiskHit, r_hit, x_hit, m, g, normalise(v)};
+                return {DiskOutcome::DiskHit, r_hit, x_hit, m, g, normalise(v), hit_delay};
             }
         }
 
-        double r = norm(x);
-        if(gravity_on && r < 1.0){
-            return {DiskOutcome::Captured, 0.0, x, m, 0.0, normalise(v)};
+        if (gravity_on && r_new <= 1.0) {
+            return {DiskOutcome::Captured, r_new, x, m, 0.0, normalise(v), delay};
         }
-        if(r > r_esc && dot(x, v) > 0.0){
-            return {DiskOutcome::Escaped, 0.0, x, m, 0.0, normalise(v)};
+
+        double inv_new = gravity_on ? (1.0 / (1.0 - 1.0 / r_new)) : 1.0;
+        delay += sqrt_2E * dl * 0.5 * (inv_old + inv_new);
+
+        if (gravity_on && r_new < stop_r) {
+            return {DiskOutcome::Captured, r_new, x, m, 0.0, normalise(v), delay};
+        }
+        if (r_new > r_esc && dot(x, v) > 0.0) {
+            return {DiskOutcome::Escaped, 0.0, x, m, 0.0, normalise(v), delay};
         }
     }
 
-    return {DiskOutcome::Undecided, 0.0, x, m, 0.0, normalise(v)};
+    return {DiskOutcome::Undecided, 0.0, x, m, 0.0, normalise(v), delay};
 }
 
 inline double disk_temp_norm(double r, double r_in = 3.0) {
