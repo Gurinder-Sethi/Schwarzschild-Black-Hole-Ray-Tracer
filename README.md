@@ -4,7 +4,9 @@ A general-relativistic ray tracer in C++17 that renders a Schwarzschild black ho
 
 ![1080p render of a Schwarzschild black hole with a glowing accretion disk and star field](figures/blackhole_1080p.png)
 
-![Orbiting hot spot around a Schwarzschild black hole with light-travel delay](figures/hotspot.gif)
+| Orbiting Hot Spot ($r_0 = 5 r_s$) | Inclination Camera Flight ($3^\circ \to 80^\circ$) |
+|---|---|
+| ![Orbiting hot spot](figures/hotspot.gif) | ![Inclination camera flight](figures/flight.gif) |
 
 ## What It Does
 
